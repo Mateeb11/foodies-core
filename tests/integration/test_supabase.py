@@ -79,16 +79,28 @@ async def test_omar_hidden_items_and_chana_masala():
 
 
 async def test_noura_gluten_free_salmon():
-    rec = await top_pick("noura", "bella-napoli", limit=10)
+    # Real history: Noura (coeliac) ordered the Grilled Salmon at Bella Napoli herself and rated it 5★.
+    rec = await top_pick("noura", "bella-napoli", limit=50)
     assert rec.candidates[0].name == "Grilled Salmon"
-    assert rec.candidates[0].reason.startswith("Shares salmon with the Salmon Sashimi you rated 5★ at Sakura Sushi")
+    assert rec.candidates[0].reason == "You rated this 5★ last time."
     assert all("gluten" not in c.allergens for c in rec.candidates)
+    hidden = {g.reason: g.names for g in rec.hidden}
+    assert {"Margherita Pizza", "Diavola Pizza", "Fettuccine Alfredo", "Tiramisu"} <= set(hidden["contains gluten"])
+    assert len(hidden["contains gluten"]) == 8
 
 
-async def test_faisal_classic_smash():
-    rec = await top_pick("faisal", "smash-lab")
-    assert rec.candidates[0].name == "Classic Smash"
-    assert "Double Smash at Ember Burger Co. 5★" in rec.candidates[0].reason
+async def test_faisal_dairy_free_and_cross_restaurant():
+    # Faisal went dairy-free: every Smash Lab burger (Classic Smash included) is hidden for its dairy.
+    rec = await top_pick("faisal", "smash-lab", limit=50)
+    hidden = {g.reason: g.names for g in rec.hidden}
+    assert {"Classic Smash", "Triple Smash", "Mushroom Swiss Smash"} <= set(hidden["contains dairy"])
+    assert rec.candidates and all("dairy" not in c.allergens for c in rec.candidates)
+    # ...and beef carries over from the Ember Double Smash he rated 5★ to a restaurant he never ordered at.
+    rec = await top_pick("faisal", "cedar-olive")
+    assert rec.candidates[0].name == "Beef Shawarma Wrap"
+    assert "Double Smash you rated 5★ at Ember Burger Co." in rec.candidates[0].reason
+    assert all("dairy" not in c.allergens for c in rec.candidates)
+    assert "Mixed Grill" in {g.reason: g.names for g in rec.hidden}["contains dairy"]
 
 
 async def test_reem_kunafa():
@@ -109,13 +121,19 @@ async def test_restaurants_menu_and_taste():
     assert len(items) >= 12
     cards = await f.menu.cards([items[1].id, items[0].id])
     assert [c.id for c in cards] == [items[1].id, items[0].id] and cards[0].restaurant_name == "Spice Route"
-    profile = await f.taste.profile()
-    assert profile.constraints.max_spice == 3  # the superseding value
+    profile = await f.taste.profile(top=50)
+    assert profile.constraints.max_spice == 3  # the superseding value (medium → very hot)
+    assert profile.constraints.hard_dislikes == {"mushroom"}
+    assert profile.affinities[0].attribute_value == "indian" and profile.affinities[0].score > 0
     assert any(a.attribute_value == "butter_chicken" and a.score > 0 for a in profile.affinities)
-    orders = await f.orders.recent()
-    assert orders and all(o.status == "served" for o in orders) and orders[0].items[0].rating is not None
+    assert any(a.attribute_value == "mushroom" and a.score < 0 for a in profile.affinities)
+    orders = await f.orders.recent(limit=20)
+    served = [o for o in orders if o.status == "served"]
+    assert len(served) == 4 and {o.status for o in orders} <= {"served", "cancelled"}
+    assert all(i.rating is not None for o in served for i in o.items)
+    assert any(i.name == "Butter Chicken" and i.rating.stars == 5 for o in served for i in o.items)
     text = await f.taste.prompt_context(None)
-    assert "Butter Chicken @ Spice Route" in text
+    assert "Pistachio Croissant @ Qahwa & Crumb" in text and "max_spice=3" in text and "never=mushroom" in text
 
 
 async def test_user_isolation():
