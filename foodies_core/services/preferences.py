@@ -61,6 +61,9 @@ def _validated(kind: str, subject: str, strength: int, value: str | None) -> tup
     return subject, strength, value
 
 
+
+OPPOSITE_KIND: dict[str, str] = {"like": "dislike", "dislike": "like"}
+
 class PreferenceService:
     def __init__(self, repo: PreferenceRepo, user_id: UUID | None, taste: "TasteService | None" = None):
         self.repo = repo
@@ -85,13 +88,23 @@ class PreferenceService:
         evidence: str | None = None,
         conversation_id: UUID | None = None,
     ) -> PreferenceChange:
-        """Like `remember`, but also returns the row that was superseded (if any)."""
+        """Like `remember`, but also returns the row that was replaced (if any).
+
+        A like and a dislike of the same subject cannot both hold: saving one retracts the other
+        ("I'm fine with mushrooms now" ends "never mushrooms").
+        """
         subject, strength, value = _validated(kind, subject, strength, value)
-        before = next((p for p in await self.active() if p.kind == kind and p.subject == subject), None)
+        active = await self.active()
+        before = next((p for p in active if p.kind == kind and p.subject == subject), None)
+        opposite = OPPOSITE_KIND.get(kind)
+        contrary = next((p for p in active if p.kind == opposite and p.subject == subject), None)
         saved = await self.repo.remember(kind, subject, strength, value, source, evidence or None, conversation_id)
         previous = before if before is not None and before.id != saved.id else None
         if previous is not None:
             previous = previous.model_copy(update={"status": "superseded", "superseded_by": saved.id})
+        if contrary is not None:
+            retracted = await self.repo.retract(contrary.id)
+            previous = previous or retracted
         return PreferenceChange(preference=saved, previous=previous)
 
     async def remember(

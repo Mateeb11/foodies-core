@@ -23,6 +23,15 @@ async def test_supersede_keeps_history(as_user):
     assert (await f.preferences.constraints()).max_spice == 1
 
 
+async def test_a_like_ends_the_opposite_dislike(as_user):
+    f = as_user(HANA)
+    never = await f.preferences.remember("dislike", "mushrooms", strength=-2)
+    change = await f.preferences.remember_change("like", "mushroom", evidence="fine with mushrooms now")
+    assert change.superseded and change.previous.id == never.id and change.previous.status == "retracted"
+    assert [(p.kind, p.subject) for p in await f.preferences.active()] == [("like", "mushroom")]
+    assert (await f.preferences.constraints()).hard_dislikes == set()
+
+
 async def test_identical_remember_is_a_no_op(as_user):
     f = as_user(HANA)
     a = await f.preferences.remember("allergy", "Peanuts")
