@@ -96,7 +96,8 @@ def hide_reason(item: MenuItem, c: Constraints) -> str | None:
     if c.diet == "pescatarian" and not (item.is_vegetarian or PESCATARIAN_TAGS & set(item.tags)):
         return "not pescatarian"
     if c.hard_dislikes:
-        hit = sorted(c.hard_dislikes & (item_terms(item) - {item.category}))
+        # Allergens count too: "no dairy from now on" is a -2 dislike of dairy, not an allergy.
+        hit = sorted(c.hard_dislikes & ((item_terms(item) - {item.category}) | set(item.allergens)))
         if hit:
             return f"contains {hit[0].replace('_', ' ')}"
     return None

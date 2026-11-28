@@ -140,6 +140,13 @@ def test_hard_dislike_hides_by_ingredient():
     assert scoring.hide_reason(item, Constraints(hard_dislikes={"garam_masala"})) == "contains garam masala"
 
 
+def test_hard_dislike_of_an_allergen_hides_items_listing_it():
+    items = menu_items()
+    no_dairy = Constraints(hard_dislikes={"dairy"})
+    assert scoring.hide_reason(items[("ember-burger", "vanilla-shake")], no_dairy) == "contains dairy"
+    assert scoring.hide_reason(items[("najd-kitchen", "lamb-kabsa")], no_dairy) is None
+
+
 def test_same_restaurant_rating_loses_to_other_restaurant():
     items = menu_items()
     target = items[("tandoor-house", "murgh-makhani")]
