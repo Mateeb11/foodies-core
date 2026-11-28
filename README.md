@@ -11,7 +11,7 @@ uv pip install "foodies-core @ git+https://github.com/Mateeb11/foodies-core.git@
 
 ## Live demo
 
-- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; password `Foodies#2026`)
+- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; credentials are provided privately)
 - Agent API: https://foodies-agent.onrender.com (`/health`). Free tier: it sleeps when idle, so the first
   request after a while takes up to about a minute; the app shows a "waking up" note and retries.
 
@@ -108,7 +108,7 @@ after 30 s (`status.py`, mirrored by the database's "rate only when served" rule
 ```sh
 uv sync
 uv run pytest                     # unit tests (fakes) — integration tests are skipped
-set -a; . ../.env; set +a         # SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+set -a; . ../.env; set +a         # SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, DEMO_PASSWORD
 uv run pytest tests/integration   # signs in as the seeded demo users against the hosted project
 ```
 

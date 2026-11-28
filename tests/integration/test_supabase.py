@@ -1,7 +1,8 @@
 """Integration tests against the hosted Supabase project, signed in as seeded demo users.
 
-Skipped unless SUPABASE_URL and SUPABASE_ANON_KEY are set. Write tests run as the empty demo user Yousef and
-need SUPABASE_SERVICE_ROLE_KEY to clean up after themselves (preferences and orders cannot be deleted by users).
+Skipped unless SUPABASE_URL, SUPABASE_ANON_KEY and DEMO_PASSWORD (demo account password, provided privately)
+are set. Write tests run as the empty demo user Yousef and need SUPABASE_SERVICE_ROLE_KEY to clean up after
+themselves (preferences and orders cannot be deleted by users).
 """
 
 import asyncio
@@ -16,13 +17,13 @@ from foodies_core.models import AgentSettingsPatch, OrderLineIn, RatingIn, ToolC
 
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.skipif(not (os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_ANON_KEY")),
-                       reason="SUPABASE_URL / SUPABASE_ANON_KEY not set"),
+    pytest.mark.skipif(not all(os.getenv(v) for v in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "DEMO_PASSWORD")),
+                       reason="SUPABASE_URL / SUPABASE_ANON_KEY / DEMO_PASSWORD not set"),
 ]
 needs_service = pytest.mark.skipif(not os.getenv("SUPABASE_SERVICE_ROLE_KEY"),
                                    reason="SUPABASE_SERVICE_ROLE_KEY not set")
 
-PASSWORD = "Foodies#2026"
+PASSWORD = os.getenv("DEMO_PASSWORD", "")  # provided privately; never hard-coded
 USERS = {
     "admin": "00000000-0000-4000-a000-000000000001",
     "layla": "00000000-0000-4000-a000-000000000011",
