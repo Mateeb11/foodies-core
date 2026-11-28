@@ -236,3 +236,16 @@ async def test_order_confirm_serve_rate(yousef):
     # the new rating shows up in the taste profile and the next recommendation elsewhere
     rec = await f.recommendations.recommend(await restaurant_id(f, "ember-burger"))
     assert "Classic Smash at Smash Lab 5★" in rec.candidates[0].reason
+
+
+async def test_admin_overview_matches_user_rows():
+    admin = (await as_user("admin")).admin
+    o = await admin.overview()
+    users = [u for u in await admin.users() if u.email != "admin@foodies.demo"]
+    assert o.users_total == len(users)
+    assert o.conversations == sum(u.conversations_count for u in users)
+    assert o.preferences_active == sum(u.active_preferences for u in users)
+    assert o.orders_served > 0 and o.revenue > 0 and o.top_restaurants and o.recent
+    assert o.user_messages > 0 and {i.label for i in o.languages} == {"en", "ar"}
+    mine = await (await as_user("layla")).admin.overview()  # RLS: a diner only aggregates their own rows
+    assert mine.users_total == 0 and mine.conversations == 0

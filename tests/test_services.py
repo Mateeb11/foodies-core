@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 
@@ -245,3 +246,55 @@ async def test_profile_update(as_user):
     assert (await p.update_me(display_name="  Hana  A. ", locale="ar")).display_name == "Hana A."
     with pytest.raises(InvalidInput):
         await p.update_me(locale="fr")
+
+
+# --- admin overview -----------------------------------------------------------------------------------
+
+
+async def test_admin_overview_aggregates_every_user(as_user, world):
+    hana = as_user(HANA)
+    conv = await hana.conversations.start("هلا، وش عندكم حلا؟")
+    await hana.conversations.log_user_message(conv.id, "هلا، وش عندكم حلا؟")
+    reply = await hana.conversations.log_assistant_message(conv.id, "Try the kunafa.", None)
+    await hana.conversations.feedback(reply.id, helpful=False, comment="too short")
+    en = await as_user(LAYLA).conversations.start("Hi! What's good at Spice Route?")
+    await as_user(LAYLA).conversations.log_user_message(en.id, "Hi! What's good at Spice Route?")
+
+    o = await as_user(ADMIN, admin=True).admin.overview()
+    assert o.users_total == 6  # the viewing admin is left out
+    # 7 days: Hana + Layla chatted, Reem ordered 5 days ago, Omar + Faisal changed a preference (fixture: now)
+    assert o.users_active_30d == 6 and o.users_active_7d == 5
+    assert (o.conversations, o.user_messages) == (2, 2)
+    assert (o.feedback_total, o.feedback_helpful_pct) == (1, 0.0)
+    assert o.orders_served == len(world.orders) == 11  # the personas' served history orders
+    assert o.revenue == sum(x.total for x in world.orders.values())
+    assert o.avg_order_value == (o.revenue / 11).quantize(Decimal("0.01"))
+    stars = [r.stars for _, r in world.ratings.values()]
+    assert o.ratings == len(stars) == 27 and o.avg_rating == round(sum(stars) / 27, 2)
+    top = o.top_restaurants[0]
+    assert top.orders == 2 and top.name in {"Green Bowl Co.", "Najd Kitchen", "Ember Burger Co."}
+    assert {d.name for d in o.top_dishes} >= {"Saudi Coffee", "Truffle Fries"}  # ordered twice each
+    assert next(d for d in o.top_dishes if d.name == "Saudi Coffee").avg_rating == 4.5
+    assert [(i.label, i.count) for i in o.allergies] == [("gluten", 1), ("peanut", 1)]
+    assert [i.label for i in o.diets] == ["vegetarian"] and o.diets[0].users[0].display_name == "Omar"
+    assert ("pistachio", 1) in [(i.label, i.count) for i in o.likes]
+    assert [(i.label, i.count) for i in o.spice] == [("No heat", 1), ("Mild", 2), ("Hot", 1)]
+    assert [(i.label, i.count) for i in o.budget] == [("36–60 SAR", 1)]
+    assert (o.preferences_superseded, o.preferences_retracted) == (3, 0)
+    assert o.preferences_total == o.preferences_active + 3
+    assert {c.cuisine for c in o.top_cuisines} >= {"indian", "saudi"}
+    assert [(i.label, i.count) for i in o.languages] == [("en", 1), ("ar", 1)]
+    assert [r.display_name for r in o.recent] == ["Layla", "Hana"] and o.recent[1].language == "ar"
+
+
+async def test_admin_overview_empty_platform_has_no_averages():
+    from foodies_core import Foodies
+
+    from .fakes import FakeRepositories, World
+
+    w = World()
+    w.add_user(ADMIN, "admin@foodies.demo", "Admin")
+    o = await Foodies(FakeRepositories(w, ADMIN, admin=True), ADMIN).admin.overview()
+    assert (o.users_total, o.orders_served, o.revenue) == (0, 0, 0)
+    assert o.avg_order_value is None and o.avg_rating is None and o.feedback_helpful_pct is None
+    assert o.preferences_per_user is None and o.recent == []

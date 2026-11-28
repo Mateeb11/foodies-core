@@ -104,6 +104,7 @@ class ConversationRepo(Protocol):
     async def messages(self, conversation_id: UUID) -> list[Message]: ...  # oldest first, with feedback
     async def set_feedback(self, message_id: UUID, helpful: bool, comment: str | None) -> Feedback: ...
     async def all_feedback(self) -> list[FeedbackWithContext]: ...  # newest first
+    async def count_messages(self, role: str) -> int: ...  # every visible message with this role
 
 
 class ProfileRepo(Protocol):

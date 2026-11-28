@@ -6,7 +6,7 @@ order status) and the data access. It has no LLM calls and no web framework: the
 tests and scripts are others.
 
 ```sh
-uv pip install "foodies-core @ git+https://github.com/Mateeb11/foodies-core.git@v0.1.0"
+uv pip install "foodies-core @ git+https://github.com/Mateeb11/foodies-core.git@v0.1.4"
 ```
 
 ## Live demo
@@ -69,7 +69,7 @@ price snapshots, "rate only when served" — plus the `taste_affinity` aggregati
 | `conversations` | `start`, `get`, `list_mine`, `transcript`, `rename`, `delete`, `set_current_restaurant`, `log_user_message`, `log_assistant_message`, `feedback` |
 | `profiles` | `me()`, `update_me(display_name, locale)` |
 | `settings` | `get()`, `update(AgentSettingsPatch)`, `key_status()`, `set_key`, `delete_key`, `get_key` (service role) |
-| `admin` | `users()`, `user_detail(id)`, `conversations()`, `transcript(id)`, `feedback_stats()`, `save_summary()` |
+| `admin` | `users()`, `user_detail(id)`, `conversations()`, `transcript(id)`, `feedback_stats()`, `save_summary()`, `overview()` (platform-wide numbers for the admin landing page, computed from the admin reads above) |
 
 Errors are `NotFound`, `NotAllowed`, `InvalidInput`, `Conflict`, `UpstreamError` (each has a `code`).
 Models are pydantic v2 (`foodies_core.models`).

@@ -384,6 +384,10 @@ class FakeConversationRepo(_Base):
                                            message_excerpt=m.content[:200], user_email=self.w.profiles[uid].email))
         return sorted(out, key=lambda f: f.created_at, reverse=True)
 
+    async def count_messages(self, role: str) -> int:
+        return sum(1 for m in self.w.messages
+                   if m.role == role and self._visible(self.w.conversations[m.conversation_id].user_id))
+
 
 class FakeProfileRepo(_Base):
     async def get(self, user_id: UUID) -> Profile:
@@ -409,7 +413,10 @@ class FakeProfileRepo(_Base):
                 orders_count=sum(1 for o in self.w.orders.values() if o.user_id == p.id),
                 ratings_count=sum(1 for uid, _ in self.w.ratings.values() if uid == p.id),
                 conversations_count=sum(1 for c in self.w.conversations.values() if c.user_id == p.id),
-                last_active_at=None))
+                last_active_at=max(
+                    [c.updated_at for c in self.w.conversations.values() if c.user_id == p.id]
+                    + [o.created_at for o in self.w.orders.values() if o.user_id == p.id]
+                    + [x.updated_at for x in self.w.preferences if x.user_id == p.id], default=None)))
         return out
 
 

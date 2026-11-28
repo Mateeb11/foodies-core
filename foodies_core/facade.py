@@ -39,7 +39,8 @@ class Foodies:
         self.conversations = ConversationService(r.conversations, user_id)
         self.settings = SettingsService(r.settings, user_id)
         self.profiles = ProfileService(r.profiles, user_id)
-        self.admin = AdminService(r.profiles, r.preferences, r.taste, r.orders, r.conversations, r.summaries)
+        self.admin = AdminService(r.profiles, r.preferences, r.taste, r.orders, r.conversations, r.summaries,
+                                  user_id)
 
     @classmethod
     async def for_user(cls, cfg: CoreConfig, jwt: str, user_id: UUID | str | None = None) -> "Foodies":

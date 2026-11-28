@@ -7,7 +7,7 @@ from .facade import Foodies
 from .models import *  # noqa: F403  (models are part of the public API)
 
 SUPPORTED_SCHEMA_VERSION = 1
-__version__ = "0.1.0"
+__version__ = "0.1.4"
 
 __all__ = [
     "SUPPORTED_SCHEMA_VERSION", "CoreConfig", "Foodies", "FoodiesError", "NotFound", "NotAllowed",

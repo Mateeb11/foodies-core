@@ -309,6 +309,83 @@ class AdminUserDetail(BaseModel):
     summary: UserSummary | None
 
 
+class UserRef(BaseModel):
+    id: UUID
+    display_name: str
+
+
+class CountItem(BaseModel):
+    """One bar in an overview list: how many users share it, and who (for links to their profiles)."""
+
+    label: str
+    count: int
+    users: list[UserRef] = Field(default_factory=list)
+
+
+class RankedItem(BaseModel):
+    """A restaurant or dish ranked by orders (served lines), with its average rating."""
+
+    id: UUID
+    name: str
+    subtitle: str | None = None  # restaurant name for a dish
+    orders: int
+    ratings: int
+    avg_rating: float | None
+
+
+class CuisineAffinity(BaseModel):
+    cuisine: str
+    users: int  # users with a positive affinity for it
+    score: float  # summed positive affinity
+    user_refs: list[UserRef] = Field(default_factory=list)
+
+
+class RecentConversation(BaseModel):
+    id: UUID
+    user_id: UUID
+    display_name: str
+    email: str
+    title: str
+    language: Literal["en", "ar"]
+    message_count: int
+    updated_at: datetime
+
+
+class AdminOverview(BaseModel):
+    """Platform-wide numbers for the admin landing page (`AdminService.overview`). The viewing admin is
+    excluded from user counts. Orders count served orders only; revenue and ratings come from them."""
+
+    generated_at: datetime
+    users_total: int
+    users_active_7d: int
+    users_active_30d: int
+    conversations: int
+    user_messages: int
+    orders_served: int
+    revenue: Decimal
+    avg_order_value: Decimal | None
+    ratings: int
+    avg_rating: float | None
+    feedback_total: int
+    feedback_helpful_pct: float | None
+    top_restaurants: list[RankedItem]
+    top_dishes: list[RankedItem]
+    top_cuisines: list[CuisineAffinity]
+    allergies: list[CountItem]
+    diets: list[CountItem]
+    likes: list[CountItem]
+    dislikes: list[CountItem]
+    spice: list[CountItem]  # "No heat", "Mild", "Medium", "Hot" (active spice preference)
+    budget: list[CountItem]  # buckets of the active budget preference (SAR per meal)
+    preferences_total: int
+    preferences_active: int
+    preferences_superseded: int
+    preferences_retracted: int
+    preferences_per_user: float | None  # all rows / users with at least one preference
+    languages: list[CountItem]  # conversations by language ("en", "ar"), from the opening message
+    recent: list[RecentConversation]
+
+
 class AgentSettings(BaseModel):
     provider: Provider
     model: str

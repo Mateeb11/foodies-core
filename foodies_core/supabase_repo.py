@@ -269,6 +269,15 @@ class SupabaseConversationRepo(_Repo):
             ))
         return out
 
+    async def count_messages(self, role: str) -> int:
+        q = self.db.table("messages").select("id", count="exact", head=True).eq("role", role)
+        try:
+            return (await q.execute()).count or 0
+        except APIError as e:
+            raise _ERRORS.get(e.code or "", UpstreamError)(e.message or "Database error") from e
+        except httpx.HTTPError as e:
+            raise UpstreamError(f"Database unreachable: {type(e).__name__}") from e
+
 
 class SupabaseProfileRepo(_Repo):
     async def get(self, user_id: UUID) -> Profile:
