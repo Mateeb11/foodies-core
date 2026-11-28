@@ -1,4 +1,4 @@
-"""A small fixture catalogue mirroring the demo-relevant part of the seeded menus (see contracts/01-database.md)."""
+"""A small fixture catalogue mirroring the demo-relevant part of the seeded menus (foodies-db supabase/seed.sql)."""
 
 from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid5

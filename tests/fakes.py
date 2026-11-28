@@ -2,7 +2,8 @@
 
 `World` holds the shared state (like the database); `FakeRepositories(world, user_id)` is one caller's view
 of it with a crude imitation of row-level security (own rows only, unless `admin=True`). The preference and
-order fakes mirror the RPC rules in contracts/01-database.md, and `affinities` mirrors the taste_affinity view.
+order fakes mirror the RPC rules in foodies-db (supabase/schemas/70_rpcs.sql), and `affinities` mirrors the
+taste_affinity view.
 """
 
 from __future__ import annotations

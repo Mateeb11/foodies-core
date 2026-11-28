@@ -16,7 +16,7 @@ ADMIN = UUID("00000000-0000-4000-a000-000000000001")
 
 
 def build_world() -> World:
-    """The five personas from contracts/00-overview.md, plus an empty user and an admin."""
+    """The five personas (see the foodies-db README), plus an empty user and an admin."""
     w = World()
     for uid, email, name in [(LAYLA, "layla", "Layla"), (OMAR, "omar", "Omar"), (NOURA, "noura", "Noura"),
                              (FAISAL, "faisal", "Faisal"), (REEM, "reem", "Reem"), (HANA, "hana", "Hana"),

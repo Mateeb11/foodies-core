@@ -72,7 +72,7 @@ price snapshots, "rate only when served" — plus the `taste_affinity` aggregati
 | `admin` | `users()`, `user_detail(id)`, `conversations()`, `transcript(id)`, `feedback_stats()`, `save_summary()` |
 
 Errors are `NotFound`, `NotAllowed`, `InvalidInput`, `Conflict`, `UpstreamError` (each has a `code`).
-Models are pydantic v2 (`foodies_core.models`). The full contract is `contracts/02-core.md` in the workspace.
+Models are pydantic v2 (`foodies_core.models`).
 
 ## How recommendations are scored
 
@@ -120,10 +120,17 @@ Yousef, cleaned up afterwards with the service role.
 
 ## Known limitations
 
-- One Supabase client per request (simple; fine at demo scale, a pool would be next).
+- `Foodies.for_user` builds a Supabase client per call. A long-running consumer should share one HTTP client
+  (the agent passes one pooled HTTP/2 client; see its README, "Performance").
 - Filtering, search and geo maths run in Python over a whole menu — fine for ~15 items per restaurant,
   not for a large catalogue.
 - Subject normalisation is a small synonym table, and the free-text search is token matching, not
   semantic search. Arabic search relies on the Arabic item name only.
 - Reasons are English; the agent's LLM translates them when replying in Arabic.
 - Admin access is enforced by RLS; the admin service itself trusts the JWT it is given.
+
+## Part of Foodies
+
+[foodies-db](https://github.com/Mateeb11/foodies-db) → [foodies-core](https://github.com/Mateeb11/foodies-core) → [foodies-agent](https://github.com/Mateeb11/foodies-agent) → [foodies-web](https://github.com/Mateeb11/foodies-web). Each layer only talks to the next one.
+
+**Start here:** the [foodies-agent README](https://github.com/Mateeb11/foodies-agent#start-here) has the overview, the Part 2 challenge, key decisions and eval results.

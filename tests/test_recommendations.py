@@ -1,4 +1,4 @@
-"""Each persona's demo from contracts/00-overview.md, end to end through RecommendationService + fakes."""
+"""Each persona's demo (see the foodies-db README), end to end through RecommendationService + fakes."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
