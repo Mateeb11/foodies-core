@@ -1,6 +1,6 @@
 [project]
 name = "foodies-core"
-version = "0.1.4"
+version = "0.1.5"
 description = "Domain library for Foodies: models, repository interfaces, a Supabase adapter and services."
 readme = "README.md"
 requires-python = ">=3.12"

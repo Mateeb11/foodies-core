@@ -268,7 +268,7 @@ class FeedbackStats(BaseModel):
     helpful: int
     not_helpful: int
     helpful_pct: float | None
-    recent: list[FeedbackWithContext]  # newest 20
+    recent: list[FeedbackWithContext]  # all, newest first
 
 
 # --- Users and admin ----------------------------------------------------------------------------------

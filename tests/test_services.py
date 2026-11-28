@@ -201,6 +201,24 @@ async def test_conversation_feedback_and_admin_stats(as_user, world):
     assert stats.recent[0].user_email == "hana@foodies.demo"
 
 
+def test_feedback_stats_lists_every_row_newest_first():
+    from datetime import UTC, datetime, timedelta
+    from uuid import uuid4
+
+    from foodies_core.models import FeedbackWithContext
+    from foodies_core.services.admin import feedback_stats
+
+    t0 = datetime(2026, 11, 1, tzinfo=UTC)
+    rows = [FeedbackWithContext(message_id=uuid4(), helpful=i % 3 != 0, comment=None,
+                                created_at=t0 + timedelta(hours=i), conversation_id=uuid4(),
+                                message_excerpt="x", user_email="u@foodies.demo")
+            for i in range(51)]
+    stats = feedback_stats(rows)
+    assert len(stats.recent) == stats.total == 51  # the admin page used to see only the newest 20
+    assert stats.recent[0].created_at == t0 + timedelta(hours=50)
+    assert len(feedback_stats(rows, recent=5).recent) == 5
+
+
 async def test_admin_user_detail_and_summary(as_user):
     admin = as_user(ADMIN, admin=True).admin
     users = await admin.users()

@@ -6,7 +6,7 @@ order status) and the data access. It has no LLM calls and no web framework: the
 tests and scripts are others.
 
 ```sh
-uv pip install "foodies-core @ git+https://github.com/Mateeb11/foodies-core.git@v0.1.4"
+uv pip install "foodies-core @ git+https://github.com/Mateeb11/foodies-core.git@v0.1.5"
 ```
 
 ## Live demo

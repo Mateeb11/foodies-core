@@ -28,8 +28,8 @@ from ..repositories import ConversationRepo, OrderRepo, PreferenceRepo, ProfileR
 from .orders import to_order
 
 
-def feedback_stats(rows: list[FeedbackWithContext], recent: int = 20) -> FeedbackStats:
-    """Pure: totals and the newest `recent` rows."""
+def feedback_stats(rows: list[FeedbackWithContext], recent: int | None = None) -> FeedbackStats:
+    """Pure: totals and the rows newest first (all of them, or the newest `recent`)."""
     helpful = sum(1 for r in rows if r.helpful)
     total = len(rows)
     newest = sorted(rows, key=lambda r: r.created_at, reverse=True)[:recent]
