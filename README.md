@@ -9,6 +9,12 @@ tests and scripts are others.
 uv pip install "foodies-core @ git+https://github.com/Mateeb11/foodies-core.git@v0.1.0"
 ```
 
+## Live demo
+
+- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; password `Foodies#2026`)
+- Agent API: https://foodies-agent.onrender.com (`/health`). Free tier: it sleeps when idle, so the first
+  request after a while takes up to about a minute; the app shows a "waking up" note and retries.
+
 ## Layering
 
 ```mermaid
