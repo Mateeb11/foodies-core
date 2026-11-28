@@ -27,7 +27,7 @@ def test_similarity_substring_and_typos():
 @pytest.mark.parametrize("raw,expected", [
     ("Peanuts", "peanut"), ("nuts", "tree_nut"), ("tree nuts", "tree_nut"), ("wheat", "gluten"),
     ("Milk", "dairy"), ("lactose", "dairy"), ("veggie", "vegetarian"), ("Butter Chicken", "butter_chicken"),
-    ("chickpeas", "chickpea"), ("hummus", "hummus"),
+    ("chickpeas", "chickpea"), ("hummus", "hummus"), ("Cilantro", "coriander"), ("الكزبرة", "coriander"),
 ])
 def test_normalize_subject(raw, expected):
     assert normalize_subject(raw) == expected

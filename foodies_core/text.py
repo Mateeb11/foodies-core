@@ -70,6 +70,11 @@ SUBJECT_SYNONYMS = {
     "lactose": "dairy",
     "veggie": "vegetarian",
     "seafood": "shellfish",
+    "cilantro": "coriander",  # menus say coriander; diners (and translations of كزبرة) often say cilantro
+    "كزبرة": "coriander",
+    "كزبره": "coriander",
+    "الكزبرة": "coriander",
+    "الكزبره": "coriander",
 }
 
 
