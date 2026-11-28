@@ -118,6 +118,16 @@ Integration tests check the same demos on the real seed, user isolation under RL
 full write flow (memory → order → wait until served → rate → new recommendation) as the empty user
 Yousef, cleaned up afterwards with the service role.
 
+### Run the tests with Docker
+
+foodies-core is a library, not a service, so its Docker image only runs the test suite in a clean environment.
+
+```sh
+docker build -t foodies-core-tests .
+docker run --rm foodies-core-tests                      # unit tests; integration tests are skipped
+docker run --rm --env-file ../.env foodies-core-tests   # also runs the integration tests against the hosted project
+```
+
 ## Known limitations
 
 - `Foodies.for_user` builds a Supabase client per call. A long-running consumer should share one HTTP client
